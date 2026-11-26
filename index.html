@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>Адвокат — Юридическая фирма</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c232d; --line:#2a323d;
+    --text:#e6edf3; --muted:#8b98a5; --gold:#c9a227; --gold2:#e8c547;
+    --red:#d64545; --green:#3fb950; --blue:#4a90d9;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #1a2230 0%, var(--bg) 55%);
+    color:var(--text); min-height:100dvh; display:flex; justify-content:center;
+    padding:12px 10px calc(12px + env(safe-area-inset-bottom));
+    overflow-x:hidden; touch-action: manipulation;
+  }
+  .app{width:100%; max-width:560px;}
+
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:linear-gradient(180deg,#1b2330,#141a22);
+    border:1px solid var(--line); border-radius:14px; padding:10px 12px;
+    box-shadow:0 8px 30px rgba(0,0,0,.45);
+  }
+  .brand{display:flex; align-items:center; gap:8px; min-width:0;}
+  .scales{width:32px; height:32px; flex:0 0 32px;}
+  .brand h1{font-size:14px; letter-spacing:.3px; color:var(--gold2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px;}
+  .brand small{display:block; color:var(--muted); font-weight:400; font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:140px;}
+  .stats{display:flex; gap:10px; flex-shrink:0;}
+  .stat{text-align:right;}
+  .stat .lbl{font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px;}
+  .stat .val{font-size:13px; font-weight:700;}
+  .val.gold{color:var(--gold2);}
+  .val.green{color:var(--green);}
+
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:14px; margin-top:12px; box-shadow:0 6px 24px rgba(0,0,0,.35);
+  }
+  h2{font-size:15px; margin-bottom:10px; color:var(--gold2); letter-spacing:.3px;}
+  p.hint{color:var(--muted); font-size:12px; line-height:1.45; margin-bottom:12px;}
+
+  label{display:block; font-size:11px; color:var(--muted); margin-bottom:5px; letter-spacing:.4px;}
+  input[type=text], input[type=number]{
+    width:100%; padding:13px 12px; border-radius:10px; border:1px solid var(--line);
+    background:#0f141b; color:var(--text); font-size:16px; outline:none;
+  }
+  input:focus{border-color:var(--gold);}
+  .row{display:flex; gap:10px; flex-wrap:wrap;}
+  .row > div{flex:1 1 100%;}
+
+  button{
+    cursor:pointer; border:none; border-radius:11px; padding:14px 16px;
+    font-size:15px; font-weight:600; letter-spacing:.2px; transition:.15s;
+    font-family:inherit; min-height:48px; width:100%;
+  }
+  button:disabled{opacity:.45; cursor:not-allowed;}
+  .btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#1a1405;}
+  .btn-gold:active:not(:disabled){filter:brightness(1.08);}
+  .btn-ghost{background:transparent; border:1px solid var(--line); color:var(--text);}
+  .btn-ghost:active:not(:disabled){border-color:var(--gold); color:var(--gold2);}
+  .btn-blue{background:linear-gradient(180deg,#5aa0e6,var(--blue)); color:#fff;}
+
+  .grid-orders{display:grid; grid-template-columns:1fr; gap:10px;}
+  .order{
+    background:var(--panel2); border:1px solid var(--line); border-left:3px solid var(--gold);
+    border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:10px;
+  }
+  .order .name{font-weight:700; font-size:14px; margin-bottom:3px;}
+  .order .arts{font-size:12px; color:var(--muted); line-height:1.4;}
+  .order .fee-row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .order .fee{font-size:17px; font-weight:800; color:var(--green); white-space:nowrap;}
+  .order .fee small{display:block; font-size:9px; color:var(--muted); font-weight:400; text-align:right;}
+  .order button{width:auto; min-width:120px; padding:12px 16px; min-height:46px;}
+
+  .court{display:none;}
+  .court.active{display:block;}
+  .case-head{
+    background:var(--panel2); border:1px solid var(--line); border-radius:12px;
+    padding:12px; margin-bottom:12px;
+  }
+  .case-head .t{font-weight:700; font-size:14px; margin-bottom:5px;}
+  .case-head .a{font-size:12px; color:var(--muted); line-height:1.4;}
+  .judge{display:flex; gap:10px; align-items:flex-start; margin-bottom:12px;}
+  .judge-face{width:48px; height:48px; flex:0 0 48px;}
+  .speech{
+    flex:1; background:var(--panel2); border:1px solid var(--line); border-radius:12px;
+    padding:12px; font-size:14px; line-height:1.5; min-height:56px;
+  }
+  .speech .who{font-size:10px; color:var(--gold2); text-transform:uppercase; letter-spacing:.6px; margin-bottom:5px;}
+  .choices{display:flex; flex-direction:column; gap:9px;}
+  .choice{
+    text-align:left; background:var(--panel2); border:1px solid var(--line);
+    color:var(--text); border-radius:11px; padding:14px 14px; font-size:14px;
+    font-weight:500; line-height:1.4; min-height:48px;
+  }
+  .choice:active:not(:disabled){border-color:var(--gold); background:#212a36;}
+
+  .verdict{
+    text-align:center; padding:20px 14px; border-radius:14px; margin-top:6px;
+    border:1px solid var(--line); background:var(--panel2);
+  }
+  .verdict .big{font-size:22px; font-weight:800; letter-spacing:1px; margin-bottom:10px;}
+  .verdict .big.win{color:var(--green);}
+  .verdict .big.lose{color:var(--red);}
+  .verdict .det{color:var(--muted); font-size:13px; line-height:1.55; margin-bottom:16px;}
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(5,8,12,.88); backdrop-filter:blur(4px);
+    display:none; align-items:center; justify-content:center; padding:10px; z-index:100;
+  }
+  .overlay.open{display:flex;}
+  .meet{
+    width:100%; max-width:560px; background:linear-gradient(180deg,#1a212b,#12171e);
+    border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.7);
+  }
+  .meet-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 14px; border-bottom:1px solid var(--line);
+  }
+  .meet-head .title{font-weight:700; font-size:13px;}
+  .live{display:flex; align-items:center; gap:6px; font-size:11px; color:var(--red); font-weight:700;}
+  .live .dot{width:8px; height:8px; border-radius:50%; background:var(--red); animation:pulse 1.2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+  .meet-stage{
+    position:relative; background:#0a0d12; aspect-ratio:3/4;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  .meet-stage video{
+    width:100%; height:100%; object-fit:cover; display:block;
+    background:#0a0d12; transform: scaleX(-1);
+  }
+  .meet-label{
+    position:absolute; left:10px; bottom:10px; font-size:11px; color:#cfd8e3;
+    background:rgba(0,0,0,.55); padding:4px 8px; border-radius:6px;
+    max-width:70%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .meet-self{
+    position:absolute; right:10px; bottom:10px; width:84px; aspect-ratio:4/3;
+    border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#111;
+  }
+  .meet-self video{width:100%; height:100%; object-fit:cover; transform: scaleX(-1);}
+  .meet-controls{
+    display:flex; align-items:center; justify-content:center; gap:16px;
+    padding:14px; border-top:1px solid var(--line);
+  }
+  .round-btn{
+    width:56px; height:56px; border-radius:50%; display:flex; align-items:center;
+    justify-content:center; padding:0; min-height:56px; flex:0 0 56px;
+  }
+  .round-btn svg{width:24px; height:24px;}
+  .btn-end{background:linear-gradient(180deg,#e05555,var(--red)); color:#fff;}
+  .btn-end:active{filter:brightness(1.08);}
+  .btn-mute{background:#2a323d; color:var(--text);}
+  .btn-mute.on{background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#1a1405;}
+
+  .toast{
+    position:fixed; left:50%; bottom:20px; transform:translateX(-50%) translateY(20px);
+    background:var(--panel2); border:1px solid var(--gold); color:var(--text);
+    padding:11px 16px; border-radius:10px; font-size:13px; opacity:0;
+    transition:.25s; pointer-events:none; z-index:200;
+    max-width:calc(100% - 24px); text-align:center;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  @media (min-width:600px){
+    .row > div{flex:1 1 220px;}
+    .order{flex-direction:row; align-items:center;}
+    .order .info{flex:1;}
+    .meet-stage{aspect-ratio:16/10;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <svg class="scales" viewBox="0 0 48 48" fill="none">
+        <path d="M24 6v34" stroke="#c9a227" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M10 12h28" stroke="#c9a227" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="24" cy="6" r="2.6" fill="#e8c547"/>
+        <path d="M10 12l-5 12h10L10 12z" stroke="#8b98a5" stroke-width="1.8" fill="none"/>
+        <path d="M38 12l-5 12h10L38 12z" stroke="#8b98a5" stroke-width="1.8" fill="none"/>
+        <path d="M16 40h16" stroke="#c9a227" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1 id="firmName">Юридическая фирма</h1>
+        <small id="lawyerName">Адвокат не назначен</small>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="lbl">Рейтинг</div><div class="val gold" id="ratingVal">0</div></div>
+      <div class="stat"><div class="lbl">Баланс</div><div class="val green" id="balanceVal">0 ₽</div></div>
+      <div class="stat"><div class="lbl">Мин.</div><div class="val" id="minFeeVal">0 ₽</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="createScreen">
+    <h2>Регистрация адвокатской фирмы</h2>
+    <p class="hint">Укажите ФИО и название компании. Чем выше рейтинг — тем дороже дела. Минимальный гонорар — порог, ниже которого заказы не приходят.</p>
+    <div class="row">
+      <div>
+        <label>ФИО адвоката</label>
+        <input type="text" id="inpName" placeholder="Иванов Иван Иванович" maxlength="60">
+      </div>
+      <div>
+        <label>Название фирмы</label>
+        <input type="text" id="inpFirm" placeholder="Правовой центр «Закон»" maxlength="60">
+      </div>
+      <div>
+        <label>Минимальный гонорар, ₽</label>
+        <input type="number" id="inpMin" value="3000" min="0" step="500" inputmode="numeric">
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <button class="btn-gold" id="btnCreate">Открыть фирму</button>
+    </div>
+  </div>
+
+  <div class="card" id="officeScreen" style="display:none;">
+    <h2>Входящие заказы</h2>
+    <div style="display:flex; gap:9px; flex-wrap:wrap; margin-bottom:12px;">
+      <button class="btn-ghost" id="btnMinFee" style="flex:1 1 45%;">Мин. гонорар</button>
+      <button class="btn-blue" id="btnOnline" style="flex:1 1 45%;">Онлайн-совещание</button>
+    </div>
+    <p class="hint" id="ordersHint">Заказы формируются по рейтингу. Берите дело — и в суд.</p>
+    <div class="grid-orders" id="ordersList"></div>
+  </div>
+
+  <div class="card court" id="courtScreen">
+    <h2>Судебное заседание</h2>
+    <div class="case-head">
+      <div class="t" id="caseTitle"></div>
+      <div class="a" id="caseArts"></div>
+    </div>
+    <div class="judge">
+      <svg class="judge-face" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="30" fill="#1c232d" stroke="#2a323d"/>
+        <circle cx="32" cy="26" r="11" fill="#c9a227" opacity=".85"/>
+        <path d="M14 54c3-10 10-15 18-15s15 5 18 15" fill="#3a4452"/>
+        <rect x="23" y="20" width="18" height="4" rx="2" fill="#0e1116"/>
+      </svg>
+      <div class="speech">
+        <div class="who" id="speakerName">Судья</div>
+        <div id="speechText"></div>
+      </div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div id="verdictBox" style="display:none;"></div>
+  </div>
+
+</div>
+
+<div class="overlay" id="meetOverlay">
+  <div class="meet">
+    <div class="meet-head">
+      <div class="title">Онлайн-совещание с клиентом</div>
+      <div class="live"><span class="dot"></span>В ЭФИРЕ</div>
+    </div>
+    <div class="meet-stage">
+      <video id="localVideo" autoplay playsinline muted></video>
+      <div class="meet-label" id="meetLabel">Вы — трансляция</div>
+      <div class="meet-self" id="selfBox" style="display:none;">
+        <video id="selfVideo" autoplay playsinline muted></video>
+      </div>
+    </div>
+    <div class="meet-controls">
+      <button class="round-btn btn-mute" id="btnMute" title="Микрофон">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="9" y="3" width="6" height="11" rx="3"/>
+          <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+        </svg>
+      </button>
+      <button class="round-btn btn-end" id="btnEnd" title="Завершить">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 15.5c-1.8-1.6-4-2.7-6.4-3.1l-.6 2.2a12 12 0 0 0-4 0l-.6-2.2C7 12.8 4.8 13.9 3 15.5c-.6.5-.8 1.3-.4 2 .9 1.5 2.4 2.6 4.1 3.1.7.2 1.4-.1 1.8-.7l1.2-1.8c.7.2 1.5.3 2.3.3s1.6-.1 2.3-.3l1.2 1.8c.4.6 1.1.9 1.8.7 1.7-.5 3.2-1.6 4.1-3.1.4-.7.2-1.5-.4-2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const state = { name:"", firm:"", minFee:3000, rating:0, balance:0, currentCase:null, step:0, score:0, orders:[] };
+const $ = id => document.getElementById(id);
+const money = n => n.toLocaleString('ru-RU') + ' ₽';
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),2200); }
+function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+const ARTICLES = [
+  { art:"ст. 158 УК РФ", name:"Кража", base:1 },
+  { art:"ст. 159 УК РФ", name:"Мошенничество", base:2 },
+  { art:"ст. 264 УК РФ", name:"Нарушение ПДД", base:2 },
+  { art:"ст. 111 УК РФ", name:"Умышленное причинение вреда", base:3 },
+  { art:"ст. 228 УК РФ", name:"Незаконный оборот веществ", base:3 },
+  { art:"ст. 290 УК РФ", name:"Получение взятки", base:4 },
+  { art:"ст. 105 УК РФ", name:"Убийство", base:5 },
+  { art:"ст. 285 УК РФ", name:"Злоупотребление полномочиями", base:3 }
+];
+const FIRST=["Сергей","Алексей","Дмитрий","Андрей","Михаил","Николай","Владимир","Павел","Игорь","Олег","Артём","Максим"];
+const LAST=["Смирнов","Кузнецов","Попов","Соколов","Лебедев","Козлов","Новиков","Морозов","Петров","Волков","Соловьёв","Васильев"];
+const MID=["Александрович","Сергеевич","Викторович","Николаевич","Петрович","Иванович","Дмитриевич","Андреевич"];
+
+function genOrders(){
+  const list=[];
+  for(let i=0;i<3;i++){
+    const maxBase = Math.min(5, 1 + Math.floor(state.rating/120) + 1);
+    let art = pick(ARTICLES);
+    for(let k=0;k<4;k++){ if(art.base<=maxBase) break; art=pick(ARTICLES); }
+    const feeMult = 1 + state.rating/100 + (art.base-1)*0.6;
+    const fee = Math.round((rand(8,20)*500*feeMult)/500)*500;
+    if(fee < state.minFee) continue;
+    list.push({
+      id:Date.now()+i,
+      client: pick(FIRST)+' '+pick(LAST)+' '+pick(MID),
+      art:art.art, artName:art.name, base:art.base, fee,
+      details:[
+        "Клиент настаивает на невиновности.",
+        "Есть свидетели, показания противоречивы.",
+        "Прокуратура располагает видеозаписью.",
+        "Потерпевшая сторона требует максимального наказания.",
+        "Клиент признаёт вину частично.",
+        "Ранее клиент не привлекался."
+      ].slice(0, rand(2,3)).join(' ')
+    });
+  }
+  state.orders = list;
+}
+
+function renderOrders(){
+  const box=$('ordersList'); box.innerHTML='';
+  if(state.orders.length===0){ $('ordersHint').textContent="Подходящих заказов нет. Снизьте минимальный гонорар или повысьте рейтинг."; return; }
+  $('ordersHint').textContent="Заказы формируются по рейтингу. Берите дело — и в суд.";
+  state.orders.forEach(o=>{
+    const div=document.createElement('div');
+    div.className='order';
+    div.innerHTML=`
+      <div class="info">
+        <div class="name">Клиент: ${o.client}</div>
+        <div class="arts">Обвинение: ${o.art} — «${o.artName}».<br>${o.details}</div>
+      </div>
+      <div class="fee-row">
+        <div class="fee">${money(o.fee)}<small>гонорар</small></div>
+        <button class="btn-gold" data-take="${o.id}">Взять</button>
+      </div>`;
+    box.appendChild(div);
+  });
+  box.querySelectorAll('[data-take]').forEach(btn=>{
+    btn.onclick=()=>{ const o=state.orders.find(x=>x.id==btn.dataset.take); startCase(o); };
+  });
+}
+
+const COURT_STEPS = [
+  {
+    who:"Судья",
+    text:"Заседание объявляется открытым. Защита, что вы можете заявить по существу обвинения?",
+    choices:[
+      { t:"Заявить о невиновности подзащитного и недостаточности доказательств.", s:2 },
+      { t:"Признать вину частично, просить снисхождения.", s:1 },
+      { t:"Заявить отвод составу суда.", s:-1 },
+      { t:"Промолчать и ждать.", s:0 }
+    ]
+  },
+  {
+    who:"Прокурор",
+    text:"Обвинение располагает показаниями свидетелей и материалами дела. Защита, вам есть что возразить?",
+    choices:[
+      { t:"Указать на противоречия в показаниях свидетелей.", s:2 },
+      { t:"Ходатайствовать о вызове дополнительного свидетеля.", s:1 },
+      { t:"Согласиться с доводами обвинения.", s:-2 },
+      { t:"Просить перенести заседание.", s:0 }
+    ]
+  },
+  {
+    who:"Судья",
+    text:"Суд переходит к прениям. Защита, ваша позиция?",
+    choices:[
+      { t:"Настаивать на оправдании в связи с отсутствием состава преступления.", s:2 },
+      { t:"Просить о смягчении наказания и условном сроке.", s:1 },
+      { t:"Оскорбить прокурора.", s:-3 },
+      { t:"Повторить доводы обвинения.", s:-1 }
+    ]
+  }
+];
+
+function startCase(o){
+  state.currentCase=o; state.step=0; state.score=0;
+  $('officeScreen').style.display='none';
+  $('courtScreen').classList.add('active');
+  $('caseTitle').textContent=`Дело клиента ${o.client}`;
+  $('caseArts').textContent=`Обвинение: ${o.art} — «${o.artName}». Гонорар: ${money(o.fee)}.`;
+  $('verdictBox').style.display='none';
+  $('choices').style.display='flex';
+  renderStep();
+}
+
+function renderStep(){
+  const s=COURT_STEPS[state.step];
+  $('speakerName').textContent=s.who;
+  $('speechText').textContent=s.text;
+  const box=$('choices'); box.innerHTML='';
+  s.choices.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='choice'; b.textContent=c.t;
+    b.onclick=()=>choose(c);
+    box.appendChild(b);
+  });
+}
+
+function choose(c){
+  state.score+=c.s; state.step++;
+  if(state.step<COURT_STEPS.length) renderStep();
+  else renderVerdict();
+}
+
+function renderVerdict(){
+  $('choices').style.display='none';
+  const o=state.currentCase;
+  const win=state.score>=3;
+  const box=$('verdictBox');
+  box.style.display='block';
+  const deltaRating=win?rand(14,22):-rand(8,16);
+  state.rating=Math.max(0,state.rating+deltaRating);
+  let payout=0;
+  if(win){ payout=o.fee; state.balance+=payout; }
+  else if(state.score>=1){ payout=Math.round(o.fee*0.4); state.balance+=payout; }
+  box.innerHTML=`
+    <div class="verdict">
+      <div class="big ${win?'win':'lose'}">${win?'ОПРАВДАН':'ОБВИНИТЕЛЬНЫЙ ПРИГОВОР'}</div>
+      <div class="det">
+        Дело: ${o.art} — «${o.artName}».<br>
+        ${win?'Суд встал на сторону защиты.':'Суд признал подзащитного виновным.'}<br>
+        Рейтинг: ${deltaRating>=0?'+':''}${deltaRating}. Выплата: ${money(payout)}.
+      </div>
+      <button class="btn-gold" id="btnBack">Вернуться в офис</button>
+    </div>`;
+  updateHUD();
+  $('btnBack').onclick=()=>{
+    $('courtScreen').classList.remove('active');
+    $('officeScreen').style.display='block';
+    genOrders(); renderOrders();
+  };
+}
+
+function updateHUD(){
+  $('ratingVal').textContent=state.rating;
+  $('balanceVal').textContent=money(state.balance);
+  $('minFeeVal').textContent=money(state.minFee);
+  $('firmName').textContent=state.firm||'Юридическая фирма';
+  $('lawyerName').textContent=state.name?('Адвокат: '+state.name):'Адвокат не назначен';
+}
+
+$('btnCreate').onclick=()=>{
+  const n=$('inpName').value.trim();
+  const f=$('inpFirm').value.trim();
+  const m=Math.max(0,parseInt($('inpMin').value||'0',10));
+  if(!n||!f){ toast('Заполните ФИО и название фирмы'); return; }
+  state.name=n; state.firm=f; state.minFee=m;
+  state.rating=0; state.balance=0;
+  $('createScreen').style.display='none';
+  $('officeScreen').style.display='block';
+  updateHUD(); genOrders(); renderOrders();
+};
+
+$('btnMinFee').onclick=()=>{
+  const v=prompt('Введите минимальный гонорар, ₽:',state.minFee);
+  if(v===null) return;
+  const m=Math.max(0,parseInt(v,10)||0);
+  state.minFee=m; updateHUD(); genOrders(); renderOrders();
+  toast('Минимальный гонорар обновлён');
+};
+  let mediaStream=null;
+let muted=false;
+
+async function startStream(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast('Браузер не поддерживает доступ к камере');
+    $('meetOverlay').classList.remove('open');
+    return;
+  }
+  try{
+    mediaStream=await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:"user", width:{ideal:1280}, height:{ideal:720} },
+      audio:true
+    });
+    const v=$('localVideo');
+    v.srcObject=mediaStream;
+    v.muted=true;
+    await v.play().catch(()=>{});
+    $('meetLabel').textContent='Вы — трансляция'+(state.name?': '+state.name:'');
+    $('selfBox').style.display='block';
+    const sv=$('selfVideo');
+    sv.srcObject=mediaStream;
+    sv.muted=true;
+    await sv.play().catch(()=>{});
+    muted=false;
+    $('btnMute').classList.remove('on');
+    mediaStream.getAudioTracks().forEach(t=>t.enabled=true);
+    toast('Камера подключена');
+  }catch(err){
+    console.error(err);
+    let msg='Не удалось получить доступ к камере.';
+    if(err.name==='NotAllowedError') msg='Доступ к камере запрещён. Разрешите в настройках браузера.';
+    else if(err.name==='NotFoundError') msg='Камера не найдена.';
+    else if(err.name==='NotReadableError') msg='Камера занята другим приложением.';
+    toast(msg);
+    $('meetOverlay').classList.remove('open');
+  }
+}
+
+function stopStream(){
+  if(mediaStream){ mediaStream.getTracks().forEach(t=>t.stop()); mediaStream=null; }
+  const v=$('localVideo'), sv=$('selfVideo');
+  if(v) v.srcObject=null;
+  if(sv) sv.srcObject=null;
+  $('selfBox').style.display='none';
+}
+
+$('btnOnline').onclick=()=>{
+  $('meetOverlay').classList.add('open');
+  startStream();
+};
+
+$('btnEnd').onclick=()=>{
+  stopStream();
+  $('meetOverlay').classList.remove('open');
+  toast('Трансляция завершена');
+};
+
+$('btnMute').onclick=()=>{
+  if(!mediaStream) return;
+  muted=!muted;
+  mediaStream.getAudioTracks().forEach(t=>t.enabled=!muted);
+  $('btnMute').classList.toggle('on',muted);
+  toast(muted?'Микрофон выключен':'Микрофон включён');
+};
+
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='Escape' && $('meetOverlay').classList.contains('open')){
+    stopStream();
+    $('meetOverlay').classList.remove('open');
+    toast('Трансляция завершена');
+  }
+});
+</script>
+</body>
+</html>
